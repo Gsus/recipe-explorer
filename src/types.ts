@@ -13,3 +13,17 @@ export interface RecipeData {
 }
 
 export type DietOptions = "all" | "vegetarian" | "vegan" | "gluten-free"
+
+export interface RecipeCardProps extends RecipeData {
+  recipe: RecipeData
+  saveRecipe: (recipe: RecipeData) => void
+  isSaved: boolean
+}
+
+export interface BookmarkBtnProps  {
+  saveRecipe: () => void
+  isSaved: boolean
+  title: string
+}
+
+export type BookmarkIconProps = Pick<BookmarkBtnProps, "isSaved">

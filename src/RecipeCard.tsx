@@ -1,11 +1,11 @@
 import { useState } from "react";
-import type { RecipeData } from "./types"
-
-
-type RecipeCardProps = Omit<RecipeData, "id" | "category">
+import type { RecipeCardProps } from "./types"
+import BookmarkBtn from "./BookmarkBtn"
 
 const RecipeCard = (
   {
+    id,
+    category,
     title,
     description,
     image,
@@ -14,15 +14,37 @@ const RecipeCard = (
     servings,
     ingredients,
     steps,
-    diet
+    diet,
+    recipe,
+    saveRecipe,
+    isSaved
   }: RecipeCardProps
 ) => {
   const [active, setActive] = useState(false);
 
+  const getDietList = (): string => {
+    let dietListText: string = `${diet[0]}`; 
+    diet.forEach((dietEntry, index, array) => {
+      if (dietEntry !== array[0]) {
+        dietListText = dietListText + ', ' + dietEntry
+      };
+    });
+    dietListText = dietListText.trim();
+    return dietListText;
+  }
+
   return (
     <div data-active={active} onClick={() => setActive(!active)} className="m-4 p-2 border ">
-      <h2>{title}</h2>
+      <div className="flex justify-between">
+        <h2>{title}</h2>
+        <BookmarkBtn 
+          saveRecipe={() => saveRecipe(recipe)} 
+          isSaved={isSaved}
+          title={title}
+        />
+      </div>
       <img src={image} alt={imageAlt} />
+      <p>Diet: {getDietList()}</p>
       <p>Cooking time: {minutes} minutes</p>
 
       {active && (
@@ -33,17 +55,16 @@ const RecipeCard = (
           <div id="ingredients">
             <p>Ingredients:</p>
             <ul>
-              {ingredients.map((ingredient) => <li>{ingredient}</li>)}
+              {ingredients.map((ingredient, index) => <li key={index}>{ingredient}</li>)}
             </ul>
           </div>
           <div id="steps">
             <p>Steps:</p>
             <ul>
-              {steps.map((step) => <li>{step}</li>)}
+              {steps.map((step, index) => <li key={index}>{step}</li>)}
             </ul>
           </div>
         </div>
-        
       )}
     </div>
   )
