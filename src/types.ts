@@ -26,4 +26,4 @@ export interface BookmarkBtnProps  {
   title: string
 }
 
-export type BookmarkIconProps = Pick<BookmarkBtnProps, "isSaved">
+export type BookmarkIconProps = Partial<Pick<BookmarkBtnProps, "isSaved">>

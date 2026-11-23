@@ -9,6 +9,7 @@ const Recipes = ({ recipes }: RecipesProps) => {
   const [query, setQuery] = useState("");
   const [diet, setDiet] = useState<DietOptions>("all");
   const [savedRecipes, setSavedRecipes] = useState<string[]>([]);
+  const [isShowingBookmarks, setIsShowingBookmarks] = useState(false);
   
   const searchTerm = query.trim().toLowerCase();
 
@@ -31,7 +32,6 @@ const Recipes = ({ recipes }: RecipesProps) => {
 
   // 1st filter: Diet
   let filtered: RecipeData[] = getFilteredByDiet();
-  console.log("Filtered after diet filtering:", filtered)
 
   // 2nd filter
   // Filter by title, ingredient (search bar), and diet (button selector)
@@ -43,6 +43,11 @@ const Recipes = ({ recipes }: RecipesProps) => {
       ingredient.trim().toLowerCase().includes(searchTerm)
     );
   })
+
+  // Defines what list to show based on if bookmarks are being shown or not.
+  const visibleRecipes = isShowingBookmarks
+  ? recipes.filter((recipe) => savedRecipes.includes(recipe.id))
+  : results;
 
   // Reset states if no matches
   const resetQueries = (): void => {
@@ -59,26 +64,63 @@ const Recipes = ({ recipes }: RecipesProps) => {
     : [...current, recipe.id]); // if it doesn't, add it
   }
 
+  const toggleBookmarks = () => {
+    setIsShowingBookmarks((prev) => !prev);
+  }
+
   return (
     <div>
-      <input
-        value={query}
-        onChange={(e) => setQuery(e.currentTarget.value)}
-        type="search"
-        name="filter"
-        id="filter"
-        className="border"
-      ></input>
+      {/* Searchbar */}
+      {!isShowingBookmarks && (
+        <>
+          <input
+          value={query}
+          onChange={(e) => setQuery(e.currentTarget.value)}
+          type="search"
+          name="filter"
+          id="filter"
+          className="border"
+          />
+          <Categories setDiet={setDiet}/>
+        </>
+      )}
 
-      {/* Testing controlled input*/}
-      {`Query: ${query}`}
+      <button 
+        onClick={() => setIsShowingBookmarks(false)}
+        aria-pressed={!isShowingBookmarks}
+        className="p-2 border"
+      >
+        Browse
+      </button>
+      <button 
+        onClick={() => setIsShowingBookmarks(true)}
+        aria-pressed={isShowingBookmarks}
+        className="p-2 border"
+      >
+        Saved
+      </button>
 
-      <Categories setDiet={setDiet}/>
+      {/* In case nothing is bookmarked / left */}
+      {savedRecipes.length <= 0 && isShowingBookmarks && (
+        <div>
+          <p className="text-sm">No bookmarks to show</p>
+          <button 
+            onClick={() => {
+              resetQueries();
+              setIsShowingBookmarks(false);
+            }}
+            className="no-underline hover:underline"
+          >
+            Go back to browsing
+          </button>
+        </div>
+        )
+      }
 
-      <p>Total recipes: {results.length}</p>
+      <p>Total recipes: {visibleRecipes.length}</p>
       
       {/* If no matches during filtering */}
-      {results.length <= 0 && (
+      {!isShowingBookmarks && results.length <= 0 && (
         <div className="my-2">
           <p>Unfortunately, there's no result with the current filters</p>
           <button className="rounded-full bg-green-200 py-2 px-4 m-2 min-w-12" onClick={() => resetQueries()}>
@@ -86,12 +128,9 @@ const Recipes = ({ recipes }: RecipesProps) => {
           </button>
         </div>
       )}
-      
-      {/* Just to keep track of the current saved recipes */}
-      {savedRecipes.map((recipeID) => <p>{recipeID}</p>)}
 
       {/* Actual results */}
-      {results.map((recipe) => (
+      {visibleRecipes.map((recipe) => (
         <RecipeCard
           id={recipe.id}
           category={recipe.category}

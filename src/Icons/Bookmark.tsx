@@ -1,6 +1,6 @@
 import type { BookmarkIconProps } from "../types"
 
-const BookmarkIcon = ({ isSaved }: BookmarkIconProps) => {
+const BookmarkIcon = ({ isSaved = false }: BookmarkIconProps) => {
   return (
     <>
       {/* Outline icon */}
