@@ -1,16 +1,70 @@
 import RecipeCard from "./RecipeCard"
 import Categories from "./Categories"
 import type { RecipeData, DietOptions } from "./types"
-import { useState } from "react"
+import { useState, useEffect } from "react"
 
 type RecipesProps = { recipes: RecipeData[] }
 
 const Recipes = ({ recipes }: RecipesProps) => {
   const [query, setQuery] = useState("");
   const [diet, setDiet] = useState<DietOptions>("all");
-  const [savedRecipes, setSavedRecipes] = useState<string[]>([]);
   const [isShowingBookmarks, setIsShowingBookmarks] = useState(false);
   
+  // Reach into storage and get the saved recipes (if any)
+  const getLocalBookmarks = () => {
+    let raw: string | null;
+    try {
+      // stringified array / object
+      raw  = localStorage.getItem('saved-recipes');
+      // if storage access is unavailable...
+    } catch(e) {
+      console.log("There's been an error with accesing local storage: ", e)
+      // return an empty array and a flag to mark the local storage unavailable
+      return { 
+        id: [],
+        unavailable: true
+      };
+    }
+  // If storage IS available, check the data inside raw
+    try {
+      const parsed: unknown = raw === null ? [] : JSON.parse(raw);
+      if (!Array.isArray(parsed)) return {
+        id: [],
+        unavailable: false
+      };
+
+      let filteredIds = parsed.filter((id): id is string => {
+        // if the id is a string and if it can be found in the given recipes
+        return typeof id === 'string' && recipes.some((recipe) => recipe.id === id) 
+      });
+
+      return {
+        id: [...new Set(filteredIds)], // removes duplicates
+        unavailable: false
+      }
+
+      // if parsing fails 'cause of invalid JSON:
+    } catch(e) {
+      console.log("Data inside localstorage is not valid JSON... ", e)
+      return { id: [], unavailable: false }
+    }
+  }
+
+  const [initial] = useState(getLocalBookmarks);
+  const [savedRecipes, setSavedRecipes] = useState<string[]>(initial.id);
+  const [isUnavailable, setIsUnavailable] = useState<boolean>(initial.unavailable);
+
+  useEffect(() => {
+    if (isUnavailable) return;
+
+    try {
+      localStorage.setItem("saved-recipes", JSON.stringify(savedRecipes));
+    } catch {
+      setIsUnavailable(true);
+    }
+  }, [savedRecipes, isUnavailable]);
+
+
   const searchTerm = query.trim().toLowerCase();
 
   // From a UX Experience perspective, people will prioritize dietary restrictions first, and IF they have something specific in mind, they will use the search bar.
@@ -56,18 +110,17 @@ const Recipes = ({ recipes }: RecipesProps) => {
   }
 
   // Save recipe id in Bookmarks (avoids copying the entire array and works with existing data)
+  // ...it's more of a Save and delete function, actually...
   const saveRecipe = (recipe: RecipeData) => {
     console.log("clicked card", recipe);
     setSavedRecipes((current) =>
     current.includes(recipe.id)
     ? current.filter((item) => item !== recipe.id) // if it includes the id, take it away
-    : [...current, recipe.id]); // if it doesn't, add it
+    : [...current, recipe.id]
+    
+    ); // if it doesn't, add it
   }
-
-  const toggleBookmarks = () => {
-    setIsShowingBookmarks((prev) => !prev);
-  }
-
+  
   return (
     <div>
       {/* Searchbar */}
@@ -85,6 +138,10 @@ const Recipes = ({ recipes }: RecipesProps) => {
         </>
       )}
 
+      {/* Display warning in case of No */}
+      {isUnavailable && <p>Persistence in the app is unavailable: Saved favourites won't persist across sessions.</p> }
+
+      {/* Browse and saved buttons */}
       <button 
         onClick={() => setIsShowingBookmarks(false)}
         aria-pressed={!isShowingBookmarks}
