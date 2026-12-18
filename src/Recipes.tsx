@@ -25,7 +25,7 @@ const Recipes = ({ recipes }: RecipesProps) => {
         unavailable: true
       };
     }
-  // If storage IS available, check the data inside raw
+    // If storage IS available, check the data inside raw
     try {
       const parsed: unknown = raw === null ? [] : JSON.parse(raw);
       if (!Array.isArray(parsed)) return {
@@ -122,7 +122,7 @@ const Recipes = ({ recipes }: RecipesProps) => {
   }
   
   return (
-    <div>
+    <div className="[&>*]:my-2">
       {/* Searchbar */}
       {!isShowingBookmarks && (
         <>
@@ -132,27 +132,28 @@ const Recipes = ({ recipes }: RecipesProps) => {
           type="search"
           name="filter"
           id="filter"
-          className="border"
+          className="border rounded-md border-lime-700 p-2 w-full max-w-sm"
+          placeholder="Looking for something specific?"
           />
           <Categories setDiet={setDiet}/>
         </>
       )}
 
       {/* Display warning in case of No */}
-      {isUnavailable && <p>Persistence in the app is unavailable: Saved favourites won't persist across sessions.</p> }
+      {isUnavailable && <p>Persistence in the app is unavailable: Saved favourites won't persist across sessions.</p>}
 
       {/* Browse and saved buttons */}
       <button 
         onClick={() => setIsShowingBookmarks(false)}
         aria-pressed={!isShowingBookmarks}
-        className="p-2 border"
+        className="p-2 border border-amber-300 text-amber-500 cursor-pointer rounded-full mr-2 focus:outline-1 focus:outline-offset-2 focus:outline-amber-500 shadow-md"
       >
         Browse
       </button>
       <button 
         onClick={() => setIsShowingBookmarks(true)}
         aria-pressed={isShowingBookmarks}
-        className="p-2 border"
+        className="p-2 border border-amber-300 text-amber-500 cursor-pointer rounded-full focus:outline-1 focus:outline-offset-2 focus:outline-amber-500 shadow-md"
       >
         Saved
       </button>
@@ -187,25 +188,27 @@ const Recipes = ({ recipes }: RecipesProps) => {
       )}
 
       {/* Actual results */}
-      {visibleRecipes.map((recipe) => (
-        <RecipeCard
-          id={recipe.id}
-          category={recipe.category}
-          key={recipe.id}
-          title={recipe.title}
-          image={recipe.image}
-          imageAlt={recipe.imageAlt}
-          minutes={recipe.minutes}
-          servings={recipe.servings}
-          ingredients={recipe.ingredients}
-          steps={recipe.steps}
-          description={recipe.description}
-          diet={recipe.diet}
-          recipe={recipe}
-          saveRecipe={saveRecipe}
-          isSaved={savedRecipes.includes(recipe.id)}
-        />
-      ))}
+      <main className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 lg:gap-8 gap-4 place-items-center">
+        {visibleRecipes.map((recipe) => (
+          <RecipeCard
+            id={recipe.id}
+            category={recipe.category}
+            key={recipe.id}
+            title={recipe.title}
+            image={recipe.image}
+            imageAlt={recipe.imageAlt}
+            minutes={recipe.minutes}
+            servings={recipe.servings}
+            ingredients={recipe.ingredients}
+            steps={recipe.steps}
+            description={recipe.description}
+            diet={recipe.diet}
+            recipe={recipe}
+            saveRecipe={saveRecipe}
+            isSaved={savedRecipes.includes(recipe.id)}
+          />
+        ))}
+      </main>
     </div>
   )
 }

@@ -8,10 +8,9 @@ const BookmarkBtn = ({ saveRecipe, isSaved, title }: BookmarkBtnProps) => {
         e.stopPropagation();
         saveRecipe();
       }} 
-      className="flex border p-2"
+      className="flex items-center p-2 absolute top-0 block right-0 cursor-pointer"
       aria-label={`${isSaved ? "Remove bookmark" : "Bookmark"} ${title}`}
       aria-pressed={isSaved}>
-        <span className="text-xs">{!isSaved ? "Bookmark" : "Remove bookmark"}</span>
         <BookmarkIcon isSaved={isSaved}/>
     </button>
   );

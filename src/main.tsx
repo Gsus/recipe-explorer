@@ -6,8 +6,9 @@ import type { RecipeData } from "./types";
 
 function App() {
   return (
-    <div>
-      <h1 className="text-3xl">Recipes!</h1>
+    <div className="bg-emerald-50 p-6 min-h-screen xl:mx-auto xl:w-[90%]">
+      <h1 className="text-2xl uppercase tracking-widest">Recipe Library</h1>
+      <h2 className="text-md mb-4 uppercase tracking-widest italic opacity-70">A dedicated React and Tailwind CSS Project</h2>
       <Recipes recipes={recipesData as RecipeData[]}/>
     </div>
   );

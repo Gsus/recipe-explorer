@@ -34,32 +34,30 @@ const RecipeCard = (
   }
 
   return (
-    <div data-active={active} onClick={() => setActive(!active)} className="m-4 p-2 border ">
-      <div className="flex justify-between">
-        <h2>{title}</h2>
-        <BookmarkBtn 
-          saveRecipe={() => saveRecipe(recipe)} 
-          isSaved={isSaved}
-          title={title}
-        />
-      </div>
-      <img src={image} alt={imageAlt} />
-      <p>Diet: {getDietList()}</p>
-      <p>Cooking time: {minutes} minutes</p>
+    <div data-active={active} onClick={() => setActive(!active)} className="p-5 border rounded-lg bg-teal-50 border-lime-700 max-w-sm relative shadow-md transition duration-300 ease-in-out hover:scale-102 hover:-translate-y-1 cursor-pointer">
+      <h2 className="text-lg font-bold my-2">{title}</h2>
+      <BookmarkBtn 
+        saveRecipe={() => saveRecipe(recipe)}
+        isSaved={isSaved}
+        title={title}
+      />
+      <img src={image} alt={imageAlt} className="w-full aspect-[4/3] object-contain"/>
+      <p className="italic">Diet: {getDietList()}</p>
+      <p className="italic">Cooking time: {minutes} minutes</p>
 
       {active && (
-        <div>
-          <p id="description">{description}</p>
+        <div className="[&>*]:mt-2">
+          <p>{description}</p>
           {/* Display servings, ingredients, and steps*/}
-          <p id="servings">Servings: {servings}</p>
-          <div id="ingredients">
-            <p>Ingredients:</p>
+          <p className="underline underline-offset-4">Servings: {servings}</p>
+          <div>
+            <p className="underline underline-offset-4">Ingredients:</p>
             <ul>
               {ingredients.map((ingredient, index) => <li key={index}>{ingredient}</li>)}
             </ul>
           </div>
-          <div id="steps">
-            <p>Steps:</p>
+          <div>
+            <p className="underline underline-offset-4">Steps:</p>
             <ul>
               {steps.map((step, index) => <li key={index}>{step}</li>)}
             </ul>
