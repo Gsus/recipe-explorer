@@ -125,19 +125,21 @@ const Recipes = ({ recipes }: RecipesProps) => {
     <div className="[&>*]:my-2">
       {/* Searchbar */}
       {!isShowingBookmarks && (
-        <>
+        <div className="flex flex-col gap-1">
+          <label htmlFor="filter" className="block text-sm">Search recipes</label>
           <input
           value={query}
           onChange={(e) => setQuery(e.currentTarget.value)}
           type="search"
           name="filter"
           id="filter"
-          className="border rounded-md border-lime-700 p-2 w-full max-w-sm"
+          className="border rounded-md border-lime-700 p-2 w-full max-w-sm mb-4"
           placeholder="Looking for something specific?"
           />
           <Categories setDiet={setDiet}/>
-        </>
+        </div>
       )}
+
 
       {/* Display warning in case of No */}
       {isUnavailable && <p>Persistence in the app is unavailable: Saved favourites won't persist across sessions.</p>}
@@ -175,17 +177,15 @@ const Recipes = ({ recipes }: RecipesProps) => {
         )
       }
 
-      <p>Total recipes: {visibleRecipes.length}</p>
-      
-      {/* If no matches during filtering */}
-      {!isShowingBookmarks && results.length <= 0 && (
-        <div className="my-2">
-          <p>Unfortunately, there's no result with the current filters</p>
-          <button className="rounded-full bg-green-200 py-2 px-4 m-2 min-w-12" onClick={() => resetQueries()}>
-            Reset filters
-          </button>
-        </div>
-      )}
+      <div aria-live="polite">
+        <p>Total recipes: {visibleRecipes.length}</p>
+        {/* If no matches during filtering */}
+        {!isShowingBookmarks && results.length <= 0 && <p className="my-2">Unfortunately, there's no result with the current filters</p>
+        }
+      </div>
+      {!isShowingBookmarks && results.length <= 0 && <button className="rounded-full bg-green-200 py-2 px-4 m-2 min-w-12 cursor-pointer text-teal-900" onClick={() => resetQueries()}>
+        Reset filters
+      </button>}
 
       {/* Actual results */}
       <main className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 lg:gap-8 gap-4 place-items-center">
