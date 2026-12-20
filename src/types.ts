@@ -27,3 +27,10 @@ export interface BookmarkBtnProps  {
 }
 
 export type BookmarkIconProps = Partial<Pick<BookmarkBtnProps, "isSaved">>
+
+export interface PlusMinusBtnProps {
+  active: boolean
+  setActiveFn: () => void
+}
+
+export type PlusMinusIconProps = Partial<Pick<PlusMinusBtnProps, "active">>
